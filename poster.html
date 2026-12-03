@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叫貨 App 安裝海報（A4）</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e9e6e0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; color: #191919; }
+  .bar { max-width: 210mm; margin: 12px auto; display: flex; gap: 10px; justify-content: flex-end; }
+  .bar button { font: inherit; font-size: 15px; border: 0; border-radius: 8px; padding: 8px 16px; background: #968571; color: #fff; cursor: pointer; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 24px; background: #fff; padding: 14mm 15mm 10mm; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+  .top { display: flex; align-items: center; gap: 6mm; }
+  .top img { width: 28mm; height: 28mm; border-radius: 6.5mm; }
+  .top h1 { margin: 0; font-size: 34pt; letter-spacing: 1pt; }
+  .top p { margin: 1mm 0 0; font-size: 14pt; color: #6f5b43; }
+  .qrwrap { margin: 6mm auto 3mm; text-align: center; }
+  #qr { display: inline-block; padding: 5mm; border: 1.2mm solid #968571; border-radius: 6mm; }
+  #qr img, #qr canvas { width: 62mm !important; height: 62mm !important; display: block; }
+  .scan { font-size: 18pt; font-weight: 700; text-align: center; margin: 2mm 0 6mm; }
+  .scan small { display: block; font-size: 12pt; font-weight: 400; color: #666; margin-top: 1.5mm; }
+  .cols { display: flex; gap: 6mm; flex: 1; }
+  .col { flex: 1; border: 0.4mm solid #e0dbd2; border-radius: 5mm; padding: 5mm 5mm 4mm; }
+  .col h2 { margin: 0 0 3mm; font-size: 17pt; display: flex; align-items: center; gap: 2mm; }
+  .col h2 span { font-size: 11pt; font-weight: 400; color: #666; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  li { counter-increment: s; position: relative; padding: 2.4mm 0 2.4mm 10mm; font-size: 12.5pt; line-height: 1.45; }
+  li::before { content: counter(s); position: absolute; left: 0; top: 2.2mm; width: 7mm; height: 7mm; border-radius: 50%; background: #968571; color: #fff; font-weight: 700; font-size: 11pt; display: flex; align-items: center; justify-content: center; }
+  .k { display: inline-flex; vertical-align: middle; width: 7mm; height: 7mm; border-radius: 1.6mm; background: #f1eee8; align-items: center; justify-content: center; margin: 0 0.8mm; }
+  .k svg { width: 5mm; height: 5mm; }
+  .tip { margin-top: 2mm; font-size: 10.5pt; color: #8a5a00; background: #fff6e0; border-radius: 2.5mm; padding: 2mm 3mm; }
+  .foot { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 10.5pt; color: #666; border-top: 0.3mm solid #e0dbd2; padding-top: 3mm; }
+  @media print { html, body { background: #fff; } .bar { display: none; } .page { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" onclick="window.print()">列印 / 存成 PDF</button></div>
+<div class="page">
+  <div class="top">
+    <img src="icon-512.png" alt="">
+    <div><h1>「叫貨」App 安裝</h1><p>典華叫貨系統・裝到手機主畫面，圖示會顯示待處理數字</p></div>
+  </div>
+
+  <div class="qrwrap"><div id="qr"></div></div>
+  <div class="scan">用手機相機掃描 QR Code<small>會打開安裝教學頁，照畫面一步一步做即可</small></div>
+
+  <div class="cols">
+    <div class="col">
+      <h2>iPhone <span>（用 Safari）</span></h2>
+      <ol>
+        <li>相機掃描 QR Code，點跳出的連結（會用 <b>Safari</b> 打開）</li>
+        <li>點下方中間的<b>分享</b>
+          <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fe0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>
+        </li>
+        <li>往下滑，點<b>「加入主畫面」</b>
+          <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+        </li>
+        <li>右上角按<b>「新增」</b></li>
+        <li>從主畫面<b>「叫貨」</b>打開 → 按<b>「開啟」→「允許」</b>通知 → 登入</li>
+      </ol>
+      <div class="tip">從 LINE 點開的：先點「⋯」→「用 Safari 開啟」</div>
+    </div>
+    <div class="col">
+      <h2>Android <span>（用 Chrome）</span></h2>
+      <ol>
+        <li>相機或 Google 鏡頭掃描 QR Code，用 <b>Chrome</b> 打開</li>
+        <li>按頁面上的<b>「安裝『叫貨』App」</b>按鈕</li>
+        <li>沒有按鈕的話：點右上角<b>「⋮」</b>→<b>「安裝應用程式」</b>或「加到主畫面」</li>
+        <li>按<b>「安裝」</b></li>
+        <li>從主畫面<b>「叫貨」</b>打開 → 按<b>「開啟」→「允許」</b>通知 → 登入</li>
+      </ol>
+      <div class="tip">從 LINE 點開的：先點「⋮」→「用 Chrome 開啟」</div>
+    </div>
+  </div>
+
+  <div class="foot"><span id="link"></span><span>不想安裝也能直接用瀏覽器叫貨、審核</span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // QR 指向安裝教學頁；openExternalBrowser=1 讓 LINE 自動改用手機瀏覽器開
+  var base = 'https://veralamsun-tech.github.io/denwell-order-app/';   // 一律用正式網址
+  var target = base + 'install.html?openExternalBrowser=1';
+  document.getElementById('link').textContent = base + 'install.html';
+  try { new QRCode(document.getElementById('qr'), { text: target, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M }); }
+  catch (e) { document.getElementById('qr').innerHTML = '<div style="width:62mm;padding:4mm;font-size:12pt">QR Code 載入不到（沒有網路），請連上網路後重新整理</div>'; }
+</script>
+</body>
+</html>

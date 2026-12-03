@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>安裝「叫貨」App</title>
+<meta name="theme-color" content="#968571">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="叫貨">
+<script>
+  // 已經從主畫面打開（安裝好了）→ 直接進叫貨系統
+  if (window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) location.replace('./');
+</script>
+<style>
+  :root { --brand: #968571; --brand-d: #6f5b43; --ink: #191919; --ink2: #666; --line: #e6e2da; --bg: #f4f3f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; padding-bottom: 120px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px; }
+  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
+  .head img { width: 64px; height: 64px; border-radius: 15px; }
+  .head h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  .head p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
+  .tabs { display: flex; background: #e9e5de; border-radius: 10px; padding: 3px; margin-bottom: 16px; }
+  .tabs button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; color: var(--ink2); cursor: pointer; }
+  .tabs button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); }
+  .warn { background: #fff6e0; border-color: #f0d48a; }
+  .warn h2 { color: #8a5a00; }
+  h2 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol li { counter-increment: s; position: relative; padding: 10px 0 10px 44px; border-top: 1px solid var(--line); }
+  ol li:first-child { border-top: 0; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 7px; background: #f1eee8; vertical-align: middle; margin: 0 3px; }
+  .ico svg { width: 20px; height: 20px; }
+  .menu-demo { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 15px; }
+  .menu-demo div { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); color: var(--ink2); }
+  .menu-demo div:first-child { border-top: 0; }
+  .menu-demo .hit { background: #fff6e0; color: var(--ink); font-weight: 600; }
+  .note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-main { background: var(--brand); color: #fff; }
+  .btn-sub { background: transparent; color: var(--brand-d); font-weight: 400; font-size: 15px; margin-top: 4px; }
+  .url { word-break: break-all; font-size: 14px; background: #f1eee8; padding: 8px 10px; border-radius: 8px; margin-top: 8px; user-select: all; }
+  .hide { display: none !important; }
+  /* iPhone Safari：指向下方分享按鈕的箭頭 */
+  #arrow { position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); text-align: center; color: var(--brand-d); font-size: 14px; font-weight: 600; animation: bob 1.2s ease-in-out infinite; pointer-events: none; }
+  #arrow svg { display: block; margin: 0 auto; width: 34px; height: 34px; }
+  @keyframes bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+  #qrbox { text-align: center; }
+  #qrbox #qr { display: inline-block; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="icon-192.png" alt="">
+    <div><h1>安裝「叫貨」App</h1><p>典華叫貨系統・裝到手機主畫面，圖示會顯示待處理數字</p></div>
+  </div>
+
+  <!-- 從 LINE / FB / IG 打開時 -->
+  <div class="card warn hide" id="inapp">
+    <h2>⚠ 請先換到手機瀏覽器</h2>
+    <ol>
+      <li>點右上角（或右下角）的 <b>「⋯」</b></li>
+      <li id="inapp-ios">選 <b>「用 Safari 開啟」</b>（或「以預設瀏覽器開啟」）</li>
+      <li id="inapp-and" class="hide">選 <b>「用 Chrome 開啟」</b>（或「以其他應用程式開啟」）</li>
+      <li>打開後，再照下面的步驟安裝</li>
+    </ol>
+    <div class="url" id="url1"></div>
+  </div>
+
+  <!-- 電腦打開：顯示 QR -->
+  <div class="card hide" id="desktop">
+    <h2>請用手機掃描</h2>
+    <div id="qrbox"><div id="qr"></div></div>
+    <p class="note" style="text-align:center">iPhone 用「相機」掃描；Android 用相機或 Google 鏡頭掃描</p>
+  </div>
+
+  <div class="tabs">
+    <button id="t-ios" type="button">iPhone</button>
+    <button id="t-and" type="button">Android</button>
+  </div>
+
+  <!-- ===== iPhone ===== -->
+  <section id="p-ios">
+    <div class="card">
+      <h2>iPhone 安裝步驟（用 Safari）</h2>
+      <ol>
+        <li>確認是用 <b>Safari</b>（藍色指南針圖示）打開這一頁</li>
+        <li>點畫面<b>下方中間</b>的分享按鈕
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>
+          <p class="note">看不到的話，先點右下角的「⋯」，再點「分享」</p>
+        </li>
+        <li>分享清單<b>往上滑拉開</b>，往下找到 <b>「加入主畫面」</b>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <div class="menu-demo"><div>加入書籤 <span>☆</span></div><div class="hit">加入主畫面 <span>⊞</span></div><div>標示 <span>✎</span></div></div>
+          <p class="note">清單最上面要寫「叫貨」。沒有「加入主畫面」→ 滑到最下面點「編輯動作…」把它加進來</p>
+        </li>
+        <li>右上角按 <b>「新增」</b>，主畫面就會出現金棕色的「叫貨」圖示</li>
+        <li>從主畫面的 <b>「叫貨」圖示</b>打開 → 下方提示按 <b>「開啟」→「允許」</b> → 登入</li>
+      </ol>
+      <p class="note">需要 iOS 16.4 以上（設定 → 一般 → 關於本機）。用 Chrome 的話：點網址列右邊的分享按鈕 → 加入主畫面。</p>
+    </div>
+  </section>
+
+  <!-- ===== Android ===== -->
+  <section id="p-and" class="hide">
+    <div class="card">
+      <h2>Android 安裝</h2>
+      <button class="btn btn-main hide" id="installBtn" type="button">安裝「叫貨」App</button>
+      <p class="note hide" id="installTip">按上面的按鈕，再按「安裝」就完成了。</p>
+      <ol id="and-steps">
+        <li>用 <b>Chrome</b> 打開這一頁</li>
+        <li>點右上角的 <b>「⋮」</b></li>
+        <li>點 <b>「安裝應用程式」</b>（有些手機寫「加到主畫面」）
+          <div class="menu-demo"><div>新增分頁 <span>＋</span></div><div class="hit">安裝應用程式 <span>⤓</span></div><div>書籤 <span>☆</span></div></div>
+        </li>
+        <li>按 <b>「安裝」</b>，主畫面就會出現「叫貨」圖示</li>
+        <li>從 <b>「叫貨」圖示</b>打開 → 下方提示按 <b>「開啟」→「允許」</b> → 登入</li>
+      </ol>
+      <p class="note">圖示上顯示數字或小圓點，依手機品牌不同。</p>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>不想安裝？</h2>
+    <p class="note" style="margin-top:0">直接在瀏覽器使用也可以叫貨、審核，只是沒有主畫面圖示和數字提醒。</p>
+    <a class="btn btn-sub" href="./">直接打開叫貨系統 →</a>
+  </div>
+</div>
+
+<div id="arrow" class="hide">點這裡的「分享」<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M5 13l7 7 7-7"/></svg></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  var iosSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua) && !inApp;
+  var here = location.origin + location.pathname;
+  function $(id) { return document.getElementById(id); }
+
+  function show(which) {
+    $('p-ios').classList.toggle('hide', which !== 'ios');
+    $('p-and').classList.toggle('hide', which !== 'and');
+    $('t-ios').classList.toggle('on', which === 'ios');
+    $('t-and').classList.toggle('on', which === 'and');
+  }
+  $('t-ios').onclick = function () { show('ios'); };
+  $('t-and').onclick = function () { show('and'); };
+  show(isAndroid ? 'and' : 'ios');
+
+  if (inApp) {
+    $('inapp').classList.remove('hide');
+    $('url1').textContent = here;
+    if (isAndroid) { $('inapp-ios').classList.add('hide'); $('inapp-and').classList.remove('hide'); }
+  }
+  if (iosSafari) $('arrow').classList.remove('hide');
+
+  if (!isIOS && !isAndroid) {
+    $('desktop').classList.remove('hide');
+    // QR 一律指向正式網址（不管這頁是從哪裡打開的）
+    var PUBLIC = 'https://veralamsun-tech.github.io/denwell-order-app/install.html';
+    try { new QRCode($('qr'), { text: PUBLIC + '?openExternalBrowser=1', width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { $('qr').innerHTML = '<div style="padding:12px;font-size:14px;color:#666">QR Code 載入不到（沒有網路）<br>請在手機瀏覽器輸入：<br><b style="word-break:break-all;color:#191919">' + PUBLIC + '</b></div>'; }
+  }
+
+  // Android Chrome：一鍵安裝
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    $('installBtn').classList.remove('hide'); $('installTip').classList.remove('hide');
+  });
+  $('installBtn').onclick = function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; $('installBtn').classList.add('hide'); });
+  };
+  window.addEventListener('appinstalled', function () {
+    $('installBtn').classList.add('hide');
+    $('installTip').textContent = '已安裝！請從主畫面的「叫貨」圖示打開。';
+  });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
