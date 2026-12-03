@@ -56,7 +56,43 @@ function setBadge(n) {
     else if (navigator.clearAppBadge) navigator.clearAppBadge();
   } catch (e) {}
   document.title = n > 0 ? '(' + n + ') 叫貨' : '叫貨';
+  if (IS_ANDROID) androidNotify(n);
 }
+
+/* ===== Android：跳通知 =====
+   Android 不能在圖示上放數字，改成張數「變多」時跳一則通知（圖示會出現紅點或 1）。
+   只在 App 切到背景時跳；回到 App 就把通知清掉。每天重新計算。 */
+var IS_ANDROID = /Android/i.test(navigator.userAgent);
+var NOTIF_TAG = 'dh-update';
+function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function getLast() {
+  try { var s = JSON.parse(localStorage.getItem('dh-last-n') || 'null'); if (s && s.d === todayKey()) return s.n; } catch (e) {}
+  return null;
+}
+function saveLast(n) { try { localStorage.setItem('dh-last-n', JSON.stringify({ d: todayKey(), n: n })); } catch (e) {} }
+function androidNotify(n) {
+  var last = getLast();
+  saveLast(n);
+  if (last === null || n <= last) return;                 // 第一次（當天基準）或沒有變多：不跳
+  if (!document.hidden) return;                           // 正在看 App：不用跳
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.showNotification('叫貨', {
+      body: '有新的單據（目前 ' + n + ' 張，新增 ' + (n - last) + ' 張）',
+      icon: 'icon-192.png',
+      tag: NOTIF_TAG,      // 只留最新一則
+      renotify: true
+    });
+  }).catch(function () {});
+}
+function clearNotifs() {
+  if (!IS_ANDROID || !navigator.serviceWorker) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.getNotifications({ tag: NOTIF_TAG });
+  }).then(function (list) { (list || []).forEach(function (x) { x.close(); }); }).catch(function () {});
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) clearNotifs(); });
+clearNotifs();
 window.addEventListener('message', function (ev) {
   var host = '';
   try { host = new URL(ev.origin).hostname; } catch (e) { return; }
@@ -73,6 +109,7 @@ window.addEventListener('message', function (ev) {
   if (!standalone || !('Notification' in window) || Notification.permission !== 'default') return;
   try { if (localStorage.getItem('dh-notif-later') === new Date().toDateString()) return; } catch (e) {}
   var bar = document.getElementById('notif');
+  if (/Android/i.test(navigator.userAgent)) bar.querySelector('span').textContent = '開啟通知，有新單時會跳通知提醒';
   bar.className = 'on';
   document.getElementById('notif-ok').onclick = function () {
     bar.className = '';
