@@ -20,11 +20,20 @@
     background: #f4f3f0; color: #6f5b43; font: 14px/1.5 "Microsoft JhengHei", "PingFang TC", sans-serif; transition: opacity .3s; }
   #splash img { width: 72px; height: 72px; border-radius: 16px; }
   #splash.gone { opacity: 0; pointer-events: none; }
+  #notif { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: none; align-items: center; gap: 10px;
+    background: #fff; border: 1px solid rgba(11,11,11,.12); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    font: 14px/1.5 "PingFang TC", "Microsoft JhengHei", sans-serif; color: #191919; }
+  #notif.on { display: flex; }
+  #notif span { flex: 1; }
+  #notif button { font: inherit; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #notif .ok { background: #968571; color: #fff; }
+  #notif .no { background: transparent; color: #666; }
 </style>
 </head>
 <body>
 <div id="splash"><img src="icon-192.png" alt=""><div>載入中…</div></div>
 <iframe id="app" title="典華叫貨系統" allow="clipboard-write"></iframe>
+<div id="notif"><span>開啟通知，App 圖示才會顯示待處理數字</span><button class="no" id="notif-no">稍後</button><button class="ok" id="notif-ok">開啟</button></div>
 <script>
 /* ===== 設定 ===== */
 // 正式叫貨系統網址（Apps Script 部署網址，網址不變、版本更新會自動跟著）
@@ -38,8 +47,10 @@ frame.src = SYSTEM_URL;
 /* ===== 數字徽章 =====
    叫貨系統（Index）算出「等我審核」的張數後，會送 {type:'dh-badge', n:張數} 上來，
    這裡把數字放到 App 圖示上；0 就清掉。 */
+var lastBadge = 0;
 function setBadge(n) {
   n = Math.max(0, parseInt(n, 10) || 0);
+  lastBadge = n;
   try {
     if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
     else if (navigator.clearAppBadge) navigator.clearAppBadge();
@@ -53,6 +64,25 @@ window.addEventListener('message', function (ev) {
   var d = ev.data;
   if (d && d.type === 'dh-badge') setBadge(d.n);
 });
+
+/* ===== 通知權限 =====
+   iPhone 規定：App 要先取得「通知」權限，圖示上才能顯示數字。
+   只有安裝到主畫面、而且還沒問過的時候才出現提示；要使用者自己按「開啟」才能問。 */
+(function () {
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!standalone || !('Notification' in window) || Notification.permission !== 'default') return;
+  try { if (localStorage.getItem('dh-notif-later') === new Date().toDateString()) return; } catch (e) {}
+  var bar = document.getElementById('notif');
+  bar.className = 'on';
+  document.getElementById('notif-ok').onclick = function () {
+    bar.className = '';
+    Notification.requestPermission().then(function () { setBadge(lastBadge); });
+  };
+  document.getElementById('notif-no').onclick = function () {
+    bar.className = '';
+    try { localStorage.setItem('dh-notif-later', new Date().toDateString()); } catch (e) {} // 今天不再問
+  };
+})();
 
 /* ===== Service worker（安裝成 App、收推播用） ===== */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
