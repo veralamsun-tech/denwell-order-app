@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>叫貨</title>
+<meta name="theme-color" content="#968571">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="叫貨">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f3f0; }
+  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+  #app { display: block; width: 100%; height: 100%; border: 0; }
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #f4f3f0; color: #6f5b43; font: 14px/1.5 "Microsoft JhengHei", "PingFang TC", sans-serif; transition: opacity .3s; }
+  #splash img { width: 72px; height: 72px; border-radius: 16px; }
+  #splash.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><div>載入中…</div></div>
+<iframe id="app" title="典華叫貨系統" allow="clipboard-write"></iframe>
+<script>
+/* ===== 設定 ===== */
+// 正式叫貨系統網址（Apps Script 部署網址，網址不變、版本更新會自動跟著）
+var SYSTEM_URL = 'https://script.google.com/macros/s/AKfycbwPfx8RKNi91XiBAyZauAUB9KDLOiQWuCRpYjUoMKpt641W6AEZ71-s9od8kD5z782H/exec';
+
+/* ===== 開啟系統 ===== */
+var frame = document.getElementById('app');
+frame.addEventListener('load', function () { document.getElementById('splash').className = 'gone'; });
+frame.src = SYSTEM_URL;
+
+/* ===== 數字徽章 =====
+   叫貨系統（Index）算出「等我審核」的張數後，會送 {type:'dh-badge', n:張數} 上來，
+   這裡把數字放到 App 圖示上；0 就清掉。 */
+function setBadge(n) {
+  n = Math.max(0, parseInt(n, 10) || 0);
+  try {
+    if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+    else if (navigator.clearAppBadge) navigator.clearAppBadge();
+  } catch (e) {}
+  document.title = n > 0 ? '(' + n + ') 叫貨' : '叫貨';
+}
+window.addEventListener('message', function (ev) {
+  var host = '';
+  try { host = new URL(ev.origin).hostname; } catch (e) { return; }
+  if (!/\.googleusercontent\.com$/.test(host) && host !== 'script.google.com') return; // 只接受叫貨系統送來的
+  var d = ev.data;
+  if (d && d.type === 'dh-badge') setBadge(d.n);
+});
+
+/* ===== Service worker（安裝成 App、收推播用） ===== */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
